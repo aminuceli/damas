@@ -2,64 +2,172 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DAMAS PRO - Salas Públicas</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d2b30">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Damas</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23771a16'/%3E%3Ccircle cx='16' cy='15' r='13' fill='%23c8362c'/%3E%3Ccircle cx='16' cy='15' r='7' fill='none' stroke='%23771a16' stroke-width='2'/%3E%3C/svg%3E">
+    <link rel="preload" href="{{ url_for('static', filename='fonts/calistoga.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=v) }}">
 </head>
 <body>
 
-    <div id="lobby-screen" class="container">
-        <h1>DAMAS ONLINE</h1>
-        
-        <div class="lobby-box">
-            <button onclick="createRoom()" class="btn-lobby">
-                <i class="fas fa-plus-circle"></i> CRIAR NOVA SALA
-            </button>
-            
-            <button onclick="startBotGame()" class="btn-lobby" style="background-color: #8e44ad;">
-                <i class="fas fa-robot"></i> JOGAR VS BOT
-            </button>
-            
-            <div class="divider">SALAS DISPONÍVEIS</div>
-            
-            <div id="rooms-list-container">
-                <p style="opacity: 0.6; font-size: 0.9rem;">Procurando salas...</p>
+<!-- Desenhos reutilizados: peças e ícones -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <radialGradient id="g-b" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#f0dfc0"/><stop offset="1" stop-color="#cfb288"/></radialGradient>
+        <linearGradient id="g-b2" x1="0" x2="1"><stop offset="0" stop-color="#8d6d44"/><stop offset=".3" stop-color="#d9bd90"/><stop offset=".7" stop-color="#b8976a"/><stop offset="1" stop-color="#7c5d38"/></linearGradient>
+        <radialGradient id="g-v" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#ec6a55"/><stop offset=".5" stop-color="#c8362c"/><stop offset="1" stop-color="#8f1f1b"/></radialGradient>
+        <linearGradient id="g-v2" x1="0" x2="1"><stop offset="0" stop-color="#4d0d0c"/><stop offset=".3" stop-color="#a02823"/><stop offset=".7" stop-color="#7a1a17"/><stop offset="1" stop-color="#420a0a"/></linearGradient>
+        <linearGradient id="g-ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".5" stop-color="#f0b429"/><stop offset="1" stop-color="#a86a08"/></linearGradient>
+    </defs>
+    <symbol id="disco-b" viewBox="0 0 100 100">
+        <path d="M8 47v9a42 40 0 0 0 84 0v-9z" fill="url(#g-b2)"/>
+        <circle cx="50" cy="47" r="42" fill="url(#g-b)"/>
+        <g fill="none"><circle cx="50" cy="47" r="40.6" stroke="#fffdf6" stroke-width="1.6" opacity=".8"/><circle cx="50" cy="47" r="32" stroke="#a5844f" stroke-width="2.4" opacity=".75"/><circle cx="50" cy="48.3" r="32" stroke="#fffaf0" stroke-width="1.2"/><circle cx="50" cy="47" r="24" stroke="#a5844f" stroke-width="2" opacity=".6"/><circle cx="50" cy="48.2" r="24" stroke="#fffaf0" stroke-width="1"/></g>
+    </symbol>
+    <symbol id="disco-v" viewBox="0 0 100 100">
+        <path d="M8 47v9a42 40 0 0 0 84 0v-9z" fill="url(#g-v2)"/>
+        <circle cx="50" cy="47" r="42" fill="url(#g-v)"/>
+        <g fill="none"><circle cx="50" cy="47" r="40.6" stroke="#ff9d88" stroke-width="1.6" opacity=".6"/><circle cx="50" cy="47" r="32" stroke="#5e1110" stroke-width="2.4" opacity=".75"/><circle cx="50" cy="48.3" r="32" stroke="#f0806c" stroke-width="1.2" opacity=".8"/><circle cx="50" cy="47" r="24" stroke="#5e1110" stroke-width="2" opacity=".6"/><circle cx="50" cy="48.2" r="24" stroke="#f0806c" stroke-width="1" opacity=".7"/></g>
+    </symbol>
+    <symbol id="coroa" viewBox="0 0 100 100"><path d="M24 66 19 36l17 12 14-22 14 22 17-12-5 30z" fill="url(#g-ouro)" stroke="#6b3f05" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 60h46" stroke="#6b3f05" stroke-width="2" opacity=".6"/><g fill="#ffe9a3" stroke="#6b3f05" stroke-width="2"><circle cx="19" cy="34" r="4"/><circle cx="50" cy="24" r="4.5"/><circle cx="81" cy="34" r="4"/></g></symbol>
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <symbol id="i-cheia" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+        <symbol id="i-menor" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+        <symbol id="i-som" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+        <symbol id="i-sair" viewBox="0 0 24 24"><path d="M14 5H6v14h8M11 12h10M17 8l4 4-4 4"/></symbol>
+        <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
+        <symbol id="i-bandeira" viewBox="0 0 24 24"><path d="M6 21V4h12l-3 4 3 4H6"/></symbol>
+    </g>
+</svg>
+
+<!-- ================= INÍCIO ================= -->
+<main id="tela-inicio" class="tela">
+    <div class="topo-inicio">
+        <button class="icone" data-acao="som" aria-label="Música e sons"><svg><use href="#i-som"/></svg></button>
+        <button class="icone so-tela-cheia" data-acao="tela-cheia" aria-label="Tela cheia"><svg><use href="#i-cheia"/></svg></button>
+    </div>
+    <div class="inicio">
+        <header class="marca">
+            <div class="pilha" aria-hidden="true">
+                <svg class="p1"><use href="#disco-v"/></svg>
+                <svg class="p2"><use href="#disco-b"/></svg>
+                <svg class="p3"><use href="#disco-v"/></svg>
+                <svg class="p4"><use href="#coroa"/></svg>
             </div>
-        </div>
-        
-        <p id="lobby-status" style="margin-top: 15px; font-size: 0.8rem; opacity: 0.5;"></p>
-    </div>
+            <h1>Damas</h1>
+        </header>
 
-    <div id="waiting-screen" class="container hidden">
-        <h2>SALA: <span id="display-room-code" style="color: #f1c40f;">----</span></h2>
-        <p>Aguardando alguém entrar...</p>
-        <div class="loader"></div>
-        <button onclick="location.reload()" class="btn-exit" style="margin-top: 20px;">Cancelar</button>
-    </div>
-
-    <div id="game-screen" class="container hidden">
-        <div id="status">Sua Vez</div>
-        <div id="board-container">
-            <div id="board"></div>
-        </div>
-        <button onclick="location.reload()" class="btn-exit" style="margin-top: 15px;">Sair</button>
-    </div>
-
-    <div id="game-over-modal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h2 id="modal-title">FIM DE JOGO</h2>
-            <p id="modal-message">Resultado...</p>
-            <div class="modal-buttons">
-                <button onclick="location.reload()" class="btn-restart">Voltar ao Lobby</button>
+        <section class="painel">
+            <div class="abas" role="tablist">
+                <button role="tab" data-aba="bot" aria-selected="true">Robô</button>
+                <button role="tab" data-aba="online" aria-selected="false">Online</button>
+                <button role="tab" data-aba="local" aria-selected="false">Dois aqui</button>
             </div>
-        </div>
+
+            <label class="campo so-nome">Seu nome
+                <input id="nome" maxlength="14" autocomplete="nickname" placeholder="Jogador">
+            </label>
+
+            <div class="campo so-bot">Dificuldade
+                <div class="opcoes" data-pref="nivel">
+                    <button data-v="facil">Fácil</button><button data-v="medio">Médio</button><button data-v="dificil">Difícil</button>
+                </div>
+            </div>
+            <div class="campo so-bot">Suas peças
+                <div class="opcoes" data-pref="cor">
+                    <button data-v="1"><svg><use href="#disco-b"/></svg>Brancas</button><button data-v="-1"><svg><use href="#disco-v"/></svg>Vermelhas</button>
+                </div>
+                <small>As brancas começam.</small>
+            </div>
+            <div class="campo">Tempo por jogada
+                <div class="opcoes" data-pref="tempo">
+                    <button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="120">2 min</button><button data-v="0">Livre</button>
+                </div>
+            </div>
+            <p class="dica so-local">Duas pessoas, um aparelho: cada uma joga na sua vez.</p>
+            <label class="marcar so-online"><input type="checkbox" id="privada"> Sala privada (só entra com o código)</label>
+
+            <button class="principal so-bot" data-acao="jogar-bot">Jogar contra o robô</button>
+            <button class="principal so-local" data-acao="jogar-local">Começar partida</button>
+            <button class="principal so-online" data-acao="criar-sala">Criar sala</button>
+
+            <div class="so-online salas">
+                <h2>Salas abertas</h2>
+                <div id="lista-salas"><p class="vazio">Conectando ao servidor...</p></div>
+                <form id="form-codigo">
+                    <input id="codigo" maxlength="4" placeholder="Código" aria-label="Código da sala" autocomplete="off" autocapitalize="characters">
+                    <button>Entrar</button>
+                </form>
+            </div>
+        </section>
     </div>
+</main>
 
-    <input type="hidden" id="myPieceColor" value="#c0392b">
-    <input type="hidden" id="oppPieceColor" value="#ecf0f1">
+<!-- ================= ESPERA ================= -->
+<main id="tela-espera" class="tela hidden">
+    <section class="painel espera">
+        <p>Mande este código para quem vai jogar</p>
+        <strong id="codigo-sala">----</strong>
+        <p id="espera-tipo"></p>
+        <button class="principal" data-acao="convidar">Enviar convite</button>
+        <button class="secundario" data-acao="cancelar-sala">Cancelar</button>
+        <div class="aguardando"><svg><use href="#disco-b"/></svg><svg><use href="#disco-v"/></svg><svg><use href="#disco-b"/></svg></div>
+    </section>
+</main>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.6.0/socket.io.min.js"></script>
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+<!-- ================= JOGO ================= -->
+<main id="tela-jogo" class="tela hidden">
+    <div class="mesa"><div id="tabuleiro"><canvas id="madeira" width="1200" height="1200"></canvas><div id="casas"></div></div></div>
+
+    <div class="jogador" id="jog-cima"></div>
+    <div class="jogador" id="jog-baixo"></div>
+
+    <div class="situacao"><span id="situacao" role="status"></span></div>
+
+    <nav class="barra">
+        <button class="icone" data-acao="sair" aria-label="Sair da partida"><svg><use href="#i-sair"/></svg></button>
+        <button class="icone" data-acao="desistir" id="b-desistir" aria-label="Desistir"><svg><use href="#i-bandeira"/></svg></button>
+        <button class="icone texto" data-acao="mensagens" id="b-msg"><svg><use href="#i-msg"/></svg>Mensagens</button>
+        <button class="icone" data-acao="som" aria-label="Música e sons"><svg><use href="#i-som"/></svg></button>
+        <button class="icone so-tela-cheia" data-acao="tela-cheia" aria-label="Tela cheia"><svg><use href="#i-cheia"/></svg></button>
+    </nav>
+</main>
+
+<!-- ================= JANELAS ================= -->
+<dialog id="d-msg"><div id="lista-msg"></div></dialog>
+
+<dialog id="d-som">
+    <h2>Som</h2>
+    <label class="campo">Música<input type="range" id="vol-musica" min="0" max="100"></label>
+    <label class="campo">Efeitos<input type="range" id="vol-sons" min="0" max="100"></label>
+    <button class="principal" data-acao="fechar">Pronto</button>
+</dialog>
+
+<dialog id="d-aviso">
+    <h2 id="aviso-titulo"></h2>
+    <p id="aviso-texto"></p>
+    <button class="principal" id="aviso-sim"></button>
+    <button class="secundario" id="aviso-nao" data-acao="fechar"></button>
+</dialog>
+
+<dialog id="d-fim">
+    <svg class="fim-icone"><use id="fim-disco" href="#disco-b"/><use id="fim-coroa" href="#coroa"/></svg>
+    <h2 id="fim-titulo"></h2>
+    <p id="fim-texto"></p>
+    <p id="fim-placar"></p>
+    <button class="principal" data-acao="revanche" id="b-revanche">Jogar de novo</button>
+    <button class="secundario" data-acao="ver-tabuleiro">Ver o tabuleiro</button>
+    <button class="secundario" data-acao="voltar">Voltar ao início</button>
+</dialog>
+
+<script>window.CONFIG = {{ config|tojson }};</script>
+<script src="{{ url_for('static', filename='socket.io.min.js') }}"></script>
+<script src="{{ url_for('static', filename='engine.js', v=v) }}"></script>
+<script src="{{ url_for('static', filename='audio.js', v=v) }}"></script>
+<script src="{{ url_for('static', filename='script.js', v=v) }}"></script>
 </body>
 </html>
